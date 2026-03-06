@@ -1,0 +1,25 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment
+.env
+.gemini_key
+scripts/.gemini_key
+
+# Recordings (large binary files)
+*.m4a
+*.mp4
+recording.conf
+
+# n8n data
+n8n_data/
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:-changeme}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - ASANA_TOKEN=${ASANA_TOKEN}
+      - ASANA_PROJECT_ID=${ASANA_PROJECT_ID}
+      - OLLAMA_URL=${OLLAMA_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3:4b}
+      - NODE_FUNCTION_ALLOW_EXTERNAL=crypto
+      - NODE_FUNCTION_ALLOW_BUILTIN=fs,path,crypto,https
+      - N8N_RESTRICT_ENVIRONMENT_VARIABLES_ACCESS=false
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./scripts:/home/node/scripts:ro
+      - ./data:/home/node/data
+      - ./outputs:/home/node/outputs
+      - ./workflows:/home/node/workflows:ro
+
+volumes:
+  n8n_data:

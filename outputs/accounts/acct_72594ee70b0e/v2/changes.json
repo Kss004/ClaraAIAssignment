@@ -1,0 +1,218 @@
+{
+  "account_id": "acct_72594ee70b0e",
+  "company_name": "Ben's Electric Solutions",
+  "from_version": "v1",
+  "to_version": "v2",
+  "source": "onboarding",
+  "source_folder": "2026-01-21 10.00.00 Ben_s Electric Onboarding",
+  "changes": [
+    {
+      "field": "business_hours",
+      "action": "updated",
+      "old": {
+        "days": "Monday to Friday",
+        "start": "8:00 AM",
+        "end": "4:30 PM",
+        "timezone": null
+      },
+      "new": {
+        "days": "Monday to Friday",
+        "start": "8 AM",
+        "end": "4:30 PM",
+        "timezone": "Mountain Time"
+      },
+      "source": "onboarding"
+    },
+    {
+      "field": "office_address",
+      "action": "filled",
+      "old": null,
+      "new": "1847 Kensington Road NW, Calgary, Alberta, T2N 3R8",
+      "source": "onboarding"
+    },
+    {
+      "field": "services_supported",
+      "action": "updated",
+      "old": [
+        "new clients",
+        "small jobs",
+        "service calls"
+      ],
+      "new": [
+        "Residential electrical contractor",
+        "Commercial electrical contractor",
+        "New construction electrical",
+        "Renovations electrical",
+        "Service upgrades",
+        "Panel upgrades",
+        "Troubleshooting electrical issues",
+        "Code inspections",
+        "Emergency service calls",
+        "EV charger installations"
+      ],
+      "source": "onboarding"
+    },
+    {
+      "field": "emergency_definition",
+      "action": "updated",
+      "old": "Emergency calls are handled for existing builders (details unknown) and for G&M Pressure Washing (property manager for Chevron and Essos gas stations) when they call about gas stations that are running 24/7.",
+      "new": "1. Any call from G&M Pressure Washing about their gas stations. 2. Any call from existing builder contracts (Morrison Homes, Trico Homes, Jayman Built) about an active construction site with an electrical issue holding up other trades. 3. Any situation describing an immediate safety hazard (e.g., exposed live wires, burning smell from electrical panel, sparking, flooding near electrical equipment).",
+      "source": "onboarding"
+    },
+    {
+      "field": "emergency_routing_rules",
+      "action": "updated",
+      "old": {
+        "who_to_call": "Ben",
+        "order": "direct patch-through",
+        "fallback": null
+      },
+      "new": {
+        "who_to_call": "Ben's business cell (403-555-0187)",
+        "order": "Attempt transfer to Ben's business cell (403-555-0187) twice, 45 seconds per attempt. If G&M Pressure Washing, also try Shelley Manley at 403-870-8494 as a fallback.",
+        "fallback": "If no answer after attempts, get caller's name, number, address, and emergency details. Promise a callback within 15 minutes. Send a text to Ben's business cell (403-555-0187) with all details."
+      },
+      "source": "onboarding"
+    },
+    {
+      "field": "non_emergency_routing_rules",
+      "action": "updated",
+      "old": "For all other after-hours calls, Clara will inform callers that the business will get back to them next business day.",
+      "new": "After hours, take a message including name, number, and what they need. Inform caller that Ben's Electric Solutions will call back first thing next business day at 8 AM Mountain Time.",
+      "source": "onboarding"
+    },
+    {
+      "field": "call_transfer_rules",
+      "action": "updated",
+      "old": {
+        "timeout_seconds": null,
+        "retries": null,
+        "fallback_message": null
+      },
+      "new": {
+        "timeout_seconds": 30,
+        "retries": 1,
+        "fallback_message": "Get caller's name, number, and issue. Inform them Ben will call back within the hour during business hours."
+      },
+      "source": "onboarding"
+    },
+    {
+      "field": "integration_constraints",
+      "action": "updated",
+      "old": "Temporary setup: Call forwarding from Ben's main line to Clara if Ben doesn't answer or declines. Once Ben's second number is active, Clara will be the first point of contact and can transfer calls to the second number.",
+      "new": "Clara is the first point of contact on the main business line (403-555-0100) and transfers to Ben's business cell (403-555-0187) when needed. No other system integrations are required at this time, but QuickBooks integration for invoicing is a future consideration.",
+      "source": "onboarding"
+    },
+    {
+      "field": "after_hours_flow_summary",
+      "action": "updated",
+      "old": "No emergency calls are handled except for existing builders (details unknown) and G&M Pressure Washing (property manager for Chevron and Essos gas stations). For G&M, calls are patched through to Ben. For all others, Clara will inform callers that the business will get back to them next business day.",
+      "new": "Only true emergencies will disturb Ben after hours. Emergency calls follow specific routing rules (two transfer attempts to Ben's business cell, 45s each, with a specific G&M fallback, then detailed message and 15-min callback promise with text notification). Non-emergency calls result in a message being taken with a promise of a callback at 8 AM MT the next business day.",
+      "source": "onboarding"
+    },
+    {
+      "field": "office_hours_flow_summary",
+      "action": "updated",
+      "old": "Clara will answer calls for new clients, small jobs, and service calls. If Ben doesn't answer or declines, calls are forwarded to Clara. Clara can transfer calls to Ben's second number once it's active. Clara will mention the service call fee and hourly rate if asked by the caller.",
+      "new": "Clara answers the main business line (403-555-0100). If a caller needs to speak to Ben directly, Clara transfers to Ben's business cell (403-555-0187). If Ben doesn't answer within 30 seconds, Clara takes a message and promises a callback within the hour. Calls for permit/inspection questions or for apprentice Jake are also transferred to Ben's business cell.",
+      "source": "onboarding"
+    },
+    {
+      "field": "questions_or_unknowns",
+      "action": "updated",
+      "old": [
+        "Ben's second phone number for call transfers",
+        "Details for 'existing builders' who are allowed emergency calls",
+        "Ben's primary phone number (for SMS notifications)",
+        "Call transfer timeout, retries, and fallback message",
+        "Timezone for business hours",
+        "Office address"
+      ],
+      "new": [],
+      "source": "onboarding"
+    },
+    {
+      "field": "notes",
+      "action": "updated",
+      "old": "This is an exploratory call to configure Clara for initial testing. Ben is in the process of getting a new personal phone number to separate business and personal calls.",
+      "new": "Ben's Electric Solutions is a mobile operation. Weekends are not worked unless it's a true emergency for a contract customer. Clara should only share pricing if specifically asked. For permit/inspection questions, Clara should state that Ben handles all permitting but callers need to speak with him directly for specifics. For builder contracts (Morrison, Trico, Jayman), Clara must ask who is calling and their company, as calls may come from site supervisors' phones.",
+      "source": "onboarding"
+    },
+    {
+      "field": "contact_info",
+      "action": "updated",
+      "old": {
+        "primary_email": "info@benselectricsolutionsteam.com",
+        "primary_phone": null,
+        "contact_name": "Ben"
+      },
+      "new": {
+        "primary_email": null,
+        "primary_phone": "403-555-0100",
+        "contact_name": "Ben"
+      },
+      "source": "onboarding"
+    },
+    {
+      "field": "pricing",
+      "action": "updated",
+      "old": {
+        "service_call_fee": "$150",
+        "hourly_rate": "$90 per hour",
+        "details": "The $150 is a call-out fee to get to the job site. After that, the hourly charge is $90 per hour, billed in half-hour increments for residential jobs."
+      },
+      "new": {
+        "service_call_fee": "Residential: $150, Commercial: $200",
+        "hourly_rate": "Residential: $90, Commercial: $110",
+        "details": "Residential hourly rate billed in half-hour increments. Pricing only to be shared if specifically requested by the caller."
+      },
+      "source": "onboarding"
+    },
+    {
+      "field": "special_customers",
+      "action": "updated",
+      "old": [
+        {
+          "name": "G&M Pressure washing",
+          "contact": "Shelley Manley",
+          "phone": "403-870-8494",
+          "email": "gm_pressurewash@yahoo.ca",
+          "notes": "Property manager for approximately 20 Chevron and Essos gas stations around the city. Calls from this company for emergencies after hours will be patched through to Ben."
+        }
+      ],
+      "new": [
+        {
+          "name": "G&M Pressure Washing",
+          "contact": "Shelley Manley",
+          "phone": "403-870-8494",
+          "email": null,
+          "notes": "Gas stations run 24/7; power loss is thousands of dollars an hour in lost revenue. Emergency after-hours calls have a specific fallback to Shelley Manley if Ben is unreachable."
+        },
+        {
+          "name": "Morrison Homes",
+          "contact": null,
+          "phone": null,
+          "email": null,
+          "notes": "Existing builder contract. Calls about active construction site electrical issues holding up other trades are considered after-hours emergencies. Clara must ask for caller's name and company."
+        },
+        {
+          "name": "Trico Homes",
+          "contact": null,
+          "phone": null,
+          "email": null,
+          "notes": "Existing builder contract. Calls about active construction site electrical issues holding up other trades are considered after-hours emergencies. Clara must ask for caller's name and company."
+        },
+        {
+          "name": "Jayman Built",
+          "contact": null,
+          "phone": null,
+          "email": null,
+          "notes": "Existing builder contract. Calls about active construction site electrical issues holding up other trades are considered after-hours emergencies. Clara must ask for caller's name and company."
+        }
+      ],
+      "source": "onboarding"
+    }
+  ],
+  "total_changes": 15,
+  "changed_at": "2026-03-06T11:08:44.122Z"
+}

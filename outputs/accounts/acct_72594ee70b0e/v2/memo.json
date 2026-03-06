@@ -1,0 +1,80 @@
+{
+  "company_name": "Ben's Electric Solutions",
+  "business_hours": {
+    "days": "Monday to Friday",
+    "start": "8 AM",
+    "end": "4:30 PM",
+    "timezone": "Mountain Time"
+  },
+  "office_address": "1847 Kensington Road NW, Calgary, Alberta, T2N 3R8",
+  "services_supported": [
+    "Residential electrical contractor",
+    "Commercial electrical contractor",
+    "New construction electrical",
+    "Renovations electrical",
+    "Service upgrades",
+    "Panel upgrades",
+    "Troubleshooting electrical issues",
+    "Code inspections",
+    "Emergency service calls",
+    "EV charger installations"
+  ],
+  "emergency_definition": "1. Any call from G&M Pressure Washing about their gas stations. 2. Any call from existing builder contracts (Morrison Homes, Trico Homes, Jayman Built) about an active construction site with an electrical issue holding up other trades. 3. Any situation describing an immediate safety hazard (e.g., exposed live wires, burning smell from electrical panel, sparking, flooding near electrical equipment).",
+  "emergency_routing_rules": {
+    "who_to_call": "Ben's business cell (403-555-0187)",
+    "order": "Attempt transfer to Ben's business cell (403-555-0187) twice, 45 seconds per attempt. If G&M Pressure Washing, also try Shelley Manley at 403-870-8494 as a fallback.",
+    "fallback": "If no answer after attempts, get caller's name, number, address, and emergency details. Promise a callback within 15 minutes. Send a text to Ben's business cell (403-555-0187) with all details."
+  },
+  "non_emergency_routing_rules": "After hours, take a message including name, number, and what they need. Inform caller that Ben's Electric Solutions will call back first thing next business day at 8 AM Mountain Time.",
+  "call_transfer_rules": {
+    "timeout_seconds": 30,
+    "retries": 1,
+    "fallback_message": "Get caller's name, number, and issue. Inform them Ben will call back within the hour during business hours."
+  },
+  "integration_constraints": "Clara is the first point of contact on the main business line (403-555-0100) and transfers to Ben's business cell (403-555-0187) when needed. No other system integrations are required at this time, but QuickBooks integration for invoicing is a future consideration.",
+  "after_hours_flow_summary": "Only true emergencies will disturb Ben after hours. Emergency calls follow specific routing rules (two transfer attempts to Ben's business cell, 45s each, with a specific G&M fallback, then detailed message and 15-min callback promise with text notification). Non-emergency calls result in a message being taken with a promise of a callback at 8 AM MT the next business day.",
+  "office_hours_flow_summary": "Clara answers the main business line (403-555-0100). If a caller needs to speak to Ben directly, Clara transfers to Ben's business cell (403-555-0187). If Ben doesn't answer within 30 seconds, Clara takes a message and promises a callback within the hour. Calls for permit/inspection questions or for apprentice Jake are also transferred to Ben's business cell.",
+  "questions_or_unknowns": [],
+  "notes": "Ben's Electric Solutions is a mobile operation. Weekends are not worked unless it's a true emergency for a contract customer. Clara should only share pricing if specifically asked. For permit/inspection questions, Clara should state that Ben handles all permitting but callers need to speak with him directly for specifics. For builder contracts (Morrison, Trico, Jayman), Clara must ask who is calling and their company, as calls may come from site supervisors' phones.",
+  "contact_info": {
+    "primary_email": null,
+    "primary_phone": "403-555-0100",
+    "contact_name": "Ben"
+  },
+  "pricing": {
+    "service_call_fee": "Residential: $150, Commercial: $200",
+    "hourly_rate": "Residential: $90, Commercial: $110",
+    "details": "Residential hourly rate billed in half-hour increments. Pricing only to be shared if specifically requested by the caller."
+  },
+  "special_customers": [
+    {
+      "name": "G&M Pressure Washing",
+      "contact": "Shelley Manley",
+      "phone": "403-870-8494",
+      "email": null,
+      "notes": "Gas stations run 24/7; power loss is thousands of dollars an hour in lost revenue. Emergency after-hours calls have a specific fallback to Shelley Manley if Ben is unreachable."
+    },
+    {
+      "name": "Morrison Homes",
+      "contact": null,
+      "phone": null,
+      "email": null,
+      "notes": "Existing builder contract. Calls about active construction site electrical issues holding up other trades are considered after-hours emergencies. Clara must ask for caller's name and company."
+    },
+    {
+      "name": "Trico Homes",
+      "contact": null,
+      "phone": null,
+      "email": null,
+      "notes": "Existing builder contract. Calls about active construction site electrical issues holding up other trades are considered after-hours emergencies. Clara must ask for caller's name and company."
+    },
+    {
+      "name": "Jayman Built",
+      "contact": null,
+      "phone": null,
+      "email": null,
+      "notes": "Existing builder contract. Calls about active construction site electrical issues holding up other trades are considered after-hours emergencies. Clara must ask for caller's name and company."
+    }
+  ],
+  "account_id": "acct_72594ee70b0e"
+}

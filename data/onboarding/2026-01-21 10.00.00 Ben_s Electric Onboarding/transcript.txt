@@ -1,0 +1,86 @@
+Clara Onboarding Call - Ben's Electric Solutions
+Date: January 21, 2026
+
+[00:00] Clara Rep: Hey Ben, thanks for joining the onboarding call. So we got your demo set up last week, and now we want to nail down the exact details so Clara works perfectly for your business. Sound good?
+
+[00:12] Ben: Yeah, sounds great. I've been thinking about it since our last call and I have some specifics to share.
+
+[00:20] Clara Rep: Perfect. Let's start with your business hours. Last time you mentioned Monday to Friday, 8 to 4:30. Is that still accurate?
+
+[00:28] Ben: Yeah, Monday to Friday, 8 AM to 4:30 PM. Mountain Time. We're in Calgary, Alberta. And I want to clarify - we don't work weekends at all unless it's a true emergency for one of our contract customers.
+
+[00:42] Clara Rep: Got it. Mountain Time, no weekends. And your office address?
+
+[00:47] Ben: It's 1847 Kensington Road NW, Calgary, Alberta, T2N 3R8. But we're a mobile operation - we go to the client, they don't come to us.
+
+[00:58] Clara Rep: Makes sense. Now let's talk about your call routing. You mentioned last time you were getting a second phone number?
+
+[01:05] Ben: Yeah, I got that set up now. My new business cell is 403-555-0187. That's the number Clara should transfer calls to during business hours. My personal cell stays personal now.
+
+[01:18] Clara Rep: Great. So during business hours, if someone calls and needs to speak to you directly, Clara transfers to 403-555-0187?
+
+[01:25] Ben: Exactly. And if I don't pick up within 30 seconds, Clara should take a message - get their name, number, what the issue is, and let them know I'll call back within the hour during business hours.
+
+[01:38] Clara Rep: Got it. 30-second timeout, then take a message with a one-hour callback promise. What about after hours?
+
+[01:45] Ben: After hours, I only want to be disturbed for real emergencies. Let me be specific about what counts as an emergency.
+
+[01:52] Clara Rep: Please.
+
+[01:53] Ben: Three things count as an emergency after hours. Number one - any call from G&M Pressure Washing about their gas stations. Shelley Manley is the contact there. Those stations run 24/7 and if they lose power, the pumps go down. That's thousands of dollars an hour in lost revenue.
+
+[02:10] Clara Rep: Right, you mentioned them in the demo.
+
+[02:13] Ben: Number two - any of my existing builder contracts. I have three right now: Morrison Homes, Trico Homes, and Jayman Built. If any of them call about an active construction site with an electrical issue that's holding up other trades, that's an emergency. Those guys are on tight schedules.
+
+[02:30] Clara Rep: So Morrison Homes, Trico Homes, and Jayman Built. Any call from them about active site issues is emergency priority?
+
+[02:38] Ben: Exactly. And number three - if anyone calls and describes a situation that sounds like an immediate safety hazard. Like exposed live wires, burning smell from an electrical panel, sparking, flooding near electrical equipment. If it sounds dangerous, treat it as an emergency.
+
+[02:55] Clara Rep: That's really clear. And for emergency after-hours calls, what's the routing?
+
+[03:00] Ben: Try my business cell first - 403-555-0187. If I don't answer within 45 seconds, try it one more time. If I still don't answer, get all their details - name, number, address, what the emergency is - and tell them I'll call back within 15 minutes. Then send me a text at the same number with all the details.
+
+[03:22] Clara Rep: Two attempts, 45 seconds each, then message with 15-minute callback promise. Got it.
+
+[03:28] Ben: And for G&M specifically, if you can't reach me, try Shelley's number too - 403-870-8494. She can sometimes handle things on her end or find another electrician if I'm truly unreachable.
+
+[03:40] Clara Rep: That's a great fallback. Now for non-emergency after-hours calls?
+
+[03:45] Ben: Just take a message. Get their name, number, and what they need. Tell them we'll call back first thing next business day, which is 8 AM Mountain Time.
+
+[03:55] Clara Rep: Simple enough. Let's talk about your services. What exactly should Clara tell people you offer?
+
+[04:02] Ben: We're a full-service electrical contractor. Residential and commercial. New construction, renovations, service upgrades, panel upgrades, troubleshooting, code inspections, and of course emergency service calls. We also do EV charger installations - that's been a growing part of the business.
+
+[04:20] Clara Rep: Nice, EV chargers too. And the pricing - last time you mentioned $150 service call fee and $90 an hour?
+
+[04:27] Ben: That's right for residential. $150 to come out, $90 per hour in half-hour increments. For commercial, the service call is $200 and the hourly is $110. Clara should only share pricing if the caller specifically asks about it.
+
+[04:42] Clara Rep: Noted - commercial rates are different. $200 service call, $110 per hour. Only share when asked. Anything else Clara should know?
+
+[04:50] Ben: Yeah, a couple things. If someone calls about a permit or inspection question, Clara should let them know we handle all permitting but they'll need to speak with me directly for specifics. Don't try to answer permit questions.
+
+[05:02] Clara Rep: Smart. Anything else?
+
+[05:05] Ben: Oh, and I almost forgot. I hired an apprentice - Jake. He started last week. He won't be answering phones, but if someone calls asking for Jake, just transfer them to my business cell. He doesn't have his own line yet.
+
+[05:18] Clara Rep: Got it. Calls for Jake go to your cell. Is there anything about your current setup or any systems Clara needs to integrate with?
+
+[05:25] Ben: Not right now. Eventually I want to connect it with my QuickBooks for invoicing, but that's down the road. For now, just the phone system. Clara is the first point of contact on my business line 403-555-0100, and transfers to my cell 403-555-0187 when needed.
+
+[05:42] Clara Rep: Perfect. So the main business line is 403-555-0100 and Clara is front and center. Let me recap the key changes from the demo...
+
+[05:50] Clara Rep: We've got your exact timezone - Mountain Time. Office address at 1847 Kensington Road NW. Your new business cell for transfers at 403-555-0187. Specific emergency definitions - G&M gas stations, three builder contracts, and safety hazards. Transfer timeout of 30 seconds during business hours, 45 seconds after hours with a retry. Commercial pricing separate from residential. EV charger installation added to services. And the apprentice Jake.
+
+[06:15] Ben: That covers it. Oh wait - one more thing. For the builders - Morrison, Trico, and Jayman - they usually call from their site supervisors' phones, not a main office number. So Clara can't screen by caller ID. She'll need to ask who's calling and what company they're with.
+
+[06:30] Clara Rep: Great point. Clara will identify the caller and their company before determining priority. Anything else?
+
+[06:37] Ben: No, I think that's everything. When can I expect Clara to be live with all this?
+
+[06:42] Clara Rep: We'll have the updated configuration ready within 24 hours. You'll get a test call to verify everything sounds right. Sound good?
+
+[06:48] Ben: Sounds perfect. Thanks!
+
+[06:50] Clara Rep: Thank you, Ben. Talk soon!

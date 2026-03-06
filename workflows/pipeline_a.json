@@ -1,0 +1,110 @@
+{
+  "id": "pipeline-a-demo-v1",
+  "name": "Pipeline A - Demo Call to Agent v1",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// List all recording folders in data/demo/\nconst fs = require('fs');\nconst path = require('path');\n\nconst demoDir = '/home/node/data/demo';\nconst folders = [];\n\ntry {\n  const entries = fs.readdirSync(demoDir, { withFileTypes: true });\n  for (const entry of entries) {\n    if (entry.isDirectory() && !entry.name.startsWith('.')) {\n      const folderPath = path.join(demoDir, entry.name);\n      // Check if transcript.txt exists\n      const transcriptPath = path.join(folderPath, 'transcript.txt');\n      const chatPath = path.join(folderPath, 'chat.txt');\n      const hasTranscript = fs.existsSync(transcriptPath);\n      const hasChat = fs.existsSync(chatPath);\n      \n      folders.push({\n        json: {\n          folder_name: entry.name,\n          folder_path: folderPath,\n          transcript_path: transcriptPath,\n          chat_path: chatPath,\n          has_transcript: hasTranscript,\n          has_chat: hasChat\n        }\n      });\n    }\n  }\n} catch (e) {\n  throw new Error(`Failed to list demo folders: ${e.message}`);\n}\n\nif (folders.length === 0) {\n  throw new Error('No recording folders found in /home/node/data/demo/');\n}\n\nreturn folders;"
+      },
+      "id": "list-folders",
+      "name": "List Demo Folders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read transcript and chat data\nconst fs = require('fs');\nconst item = $input.item.json;\n\nlet transcript = '';\nlet chatData = { emails: [], phones: [], names: [], raw_lines: [] };\n\n// Read transcript\nif (item.has_transcript) {\n  transcript = fs.readFileSync(item.transcript_path, 'utf-8');\n} else {\n  throw new Error(`No transcript.txt found in ${item.folder_path}. Run transcribe.py first.`);\n}\n\n// Parse chat.txt\nif (item.has_chat) {\n  const chatText = fs.readFileSync(item.chat_path, 'utf-8');\n  const lines = chatText.split('\\n').filter(l => l.trim());\n  \n  for (const line of lines) {\n    chatData.raw_lines.push(line.trim());\n    \n    // Extract content after \"From <name> :\"\n    const match = line.match(/From\\s+.+?\\s*:\\s*(.+)/);\n    const content = match ? match[1].trim() : line.trim();\n    \n    // Extract emails\n    const emails = content.match(/[\\w.+-]+@[\\w.-]+\\.\\w+/g);\n    if (emails) chatData.emails.push(...emails);\n    \n    // Extract phones\n    const phones = content.match(/\\b\\d{3}[-.]?\\d{3}[-.]?\\d{4}\\b/g);\n    if (phones) chatData.phones.push(...phones);\n    \n    // Names: no @, no digits, short\n    if (!emails && !phones && content.length < 60 && !/[@\\d]/.test(content) && content.split(' ').length <= 5) {\n      chatData.names.push(content);\n    }\n  }\n}\n\nreturn [{\n  json: {\n    ...item,\n    transcript: transcript,\n    chat_data: chatData\n  }\n}];"
+      },
+      "id": "read-transcript",
+      "name": "Read Transcript & Chat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Call Gemini API to extract Account Memo from transcript\nconst item = $input.item.json;\nconst fs = require('fs');\nconst apiKey = fs.readFileSync('/home/node/scripts/.gemini_key', 'utf-8').trim();\n\nif (!apiKey) {\n  throw new Error('Gemini API key file not found at /home/node/scripts/.gemini_key');\n}\n\nconst prompt = `You are an account information extractor for Clara Answers, an AI-powered voice agent for service trade businesses.\n\nExtract structured information from this demo call transcript. This is an EXPLORATORY call — the client is learning about Clara. Extract ONLY what is EXPLICITLY stated. Do NOT invent or assume missing details.\n\nRules:\n- If a field is not mentioned, set it to null\n- Add unresolved items to questions_or_unknowns\n- For business_hours, extract days, start time, end time, and timezone if mentioned\n- For emergency definitions, only include what the client explicitly defines as emergency\n- For routing rules, capture who gets called and in what order\n- Do not hallucinate. If unsure, leave null.\n\nOutput ONLY valid JSON (no markdown, no code fences) with these fields:\n{\n  \"company_name\": \"string\",\n  \"business_hours\": { \"days\": \"string\", \"start\": \"string\", \"end\": \"string\", \"timezone\": \"string or null\" },\n  \"office_address\": \"string or null\",\n  \"services_supported\": [\"list of services\"],\n  \"emergency_definition\": \"string or null - what counts as emergency\",\n  \"emergency_routing_rules\": { \"who_to_call\": \"string\", \"order\": \"string\", \"fallback\": \"string\" },\n  \"non_emergency_routing_rules\": \"string or null\",\n  \"call_transfer_rules\": { \"timeout_seconds\": \"number\", \"retries\": \"number\", \"fallback_message\": \"string\" },\n  \"integration_constraints\": \"string or null\",\n  \"after_hours_flow_summary\": \"string\",\n  \"office_hours_flow_summary\": \"string\",\n  \"questions_or_unknowns\": [\"list of missing/unclear items\"],\n  \"notes\": \"string - any additional context\",\n  \"contact_info\": { \"primary_email\": \"string\", \"primary_phone\": \"string\", \"contact_name\": \"string\" },\n  \"pricing\": { \"service_call_fee\": \"string\", \"hourly_rate\": \"string\", \"details\": \"string\" },\n  \"special_customers\": [{ \"name\": \"string\", \"contact\": \"string\", \"phone\": \"string\", \"email\": \"string\", \"notes\": \"string\" }]\n}\n\nTRANSCRIPT:\n${item.transcript}\n\nCHAT DATA:\n${JSON.stringify(item.chat_data)}`;\n\nconst https = require('https');\n\nconst postData = JSON.stringify({\n  contents: [{ parts: [{ text: prompt }] }],\n  generationConfig: { temperature: 0, maxOutputTokens: 8192 }\n});\n\nconst data = await new Promise((resolve, reject) => {\n  const req = https.request({\n    hostname: 'generativelanguage.googleapis.com',\n    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(postData) }\n  }, (res) => {\n    let body = '';\n    res.on('data', (chunk) => body += chunk);\n    res.on('end', () => {\n      if (res.statusCode !== 200) reject(new Error(`Gemini API error (${res.statusCode}): ${body.substring(0, 500)}`));\n      else {\n        try { resolve(JSON.parse(body)); }\n        catch (pe) { reject(new Error(`Failed to parse Gemini response body: ${pe.message}. Body: ${body.substring(0, 500)}`)); }\n      }\n    });\n  });\n  req.on('error', reject);\n  req.write(postData);\n  req.end();\n});\n\nreturn [{ json: { ...data, _prev: { folder_name: item.folder_name, folder_path: item.folder_path, chat_data: item.chat_data } } }];"
+      },
+      "id": "gemini-extract",
+      "name": "Gemini Extract Memo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Gemini response and validate memo\nconst crypto = require('crypto');\n\nconst item = $input.item.json;\nconst prevData = item._prev || {};\n\n// Extract text from Gemini response\nlet responseText = '';\ntry {\n  const parts = item.candidates[0].content.parts;\n  // With responseMimeType=application/json, response is typically a single part\n  // But handle multi-part as fallback\n  for (const part of parts) {\n    if (part.text) {\n      const trimmed = part.text.trim();\n      if (trimmed.startsWith('{')) {\n        responseText = trimmed;\n        break;\n      }\n    }\n  }\n  if (!responseText) {\n    responseText = parts[parts.length - 1].text.trim();\n  }\n} catch (e) {\n  throw new Error(`Failed to parse Gemini response structure: ${JSON.stringify(item).substring(0, 1000)}`);\n}\n\n// Clean up response\nresponseText = responseText.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n\n// Parse JSON with sanitization for common LLM issues\nfunction sanitizeAndParse(text) {\n  // First try direct parse\n  try { return JSON.parse(text); } catch(e) {}\n  // Fix unescaped newlines inside string values\n  const fixed = text.replace(/(?<=:\\s*\")([^\"]*?)\\n([^\"]*?)(?=\")/g, (m) => m.replace(/\\n/g, '\\\\n'));\n  try { return JSON.parse(fixed); } catch(e) {}\n  // Try extracting JSON object with regex\n  const jsonMatch = text.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    try { return JSON.parse(jsonMatch[0]); } catch(e) {}\n    const fixed2 = jsonMatch[0].replace(/(?<=:\\s*\")([^\"]*?)\\n([^\"]*?)(?=\")/g, (m) => m.replace(/\\n/g, '\\\\n'));\n    try { return JSON.parse(fixed2); } catch(e) {}\n  }\n  return null;\n}\n\nlet memo = sanitizeAndParse(responseText);\nif (!memo) {\n  throw new Error(`Gemini returned invalid JSON. First 1000 chars: ${responseText.substring(0, 1000)}`);\n}\n\n// Generate deterministic account_id\nconst companyName = memo.company_name || 'unknown';\nconst hash = crypto.createHash('sha256').update(companyName.trim().toLowerCase()).digest('hex').substring(0, 12);\nconst accountId = `acct_${hash}`;\nmemo.account_id = accountId;\n\n// Ensure all required fields exist\nconst requiredFields = [\n  'account_id', 'company_name', 'business_hours', 'office_address',\n  'services_supported', 'emergency_definition', 'emergency_routing_rules',\n  'non_emergency_routing_rules', 'call_transfer_rules', 'integration_constraints',\n  'after_hours_flow_summary', 'office_hours_flow_summary',\n  'questions_or_unknowns', 'notes'\n];\n\nif (!memo.questions_or_unknowns) memo.questions_or_unknowns = [];\nif (!Array.isArray(memo.questions_or_unknowns)) memo.questions_or_unknowns = [memo.questions_or_unknowns];\n\nfor (const field of requiredFields) {\n  if (!(field in memo) || memo[field] === undefined) {\n    memo[field] = null;\n    if (!['questions_or_unknowns', 'notes', 'account_id'].includes(field)) {\n      memo.questions_or_unknowns.push(`Missing: ${field} - not found in transcript`);\n    }\n  }\n}\n\nreturn [{\n  json: {\n    memo: memo,\n    account_id: accountId,\n    company_name: companyName,\n    folder_name: prevData.folder_name,\n    folder_path: prevData.folder_path\n  }\n}];"
+      },
+      "id": "validate-memo",
+      "name": "Validate & Enrich Memo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate Retell Agent Spec from Account Memo\nconst item = $input.item.json;\nconst memo = item.memo;\n\nconst companyName = memo.company_name || 'Unknown Company';\nconst agentName = `${companyName} Clara Agent`;\n\n// Build business hours text\nlet businessHoursText = 'Monday to Friday, 8:00 AM to 5:00 PM';\nif (memo.business_hours) {\n  const bh = memo.business_hours;\n  businessHoursText = `${bh.days || 'Monday to Friday'}, ${bh.start || '8:00 AM'} to ${bh.end || '5:00 PM'}`;\n  if (bh.timezone) businessHoursText += ` (${bh.timezone})`;\n}\n\n// Build emergency definition\nconst emergencyDef = memo.emergency_definition || 'The caller states it is an emergency or describes an active hazard such as flooding, fire, or alarm activation.';\n\n// Build emergency routing\nlet emergencyRouting = 'Attempt to transfer to the on-call team.';\nif (memo.emergency_routing_rules) {\n  const er = memo.emergency_routing_rules;\n  emergencyRouting = `Transfer to: ${er.who_to_call || 'on-call team'}. Order: ${er.order || 'primary contact first'}. Fallback: ${er.fallback || 'Take message and assure follow-up.'}`;\n}\n\n// Build non-emergency routing\nconst nonEmergencyRouting = memo.non_emergency_routing_rules || 'Collect details and confirm follow-up during next business day.';\n\n// Build transfer fallback\nlet transferFallback = 'Apologize, confirm all details have been collected, and assure the caller that someone will follow up as soon as possible.';\nif (memo.call_transfer_rules && memo.call_transfer_rules.fallback_message) {\n  transferFallback = memo.call_transfer_rules.fallback_message;\n}\n\n// Build integration constraints\nconst integrationConstraints = memo.integration_constraints ? `Important: ${memo.integration_constraints}` : '';\n\n// Build pricing info if available\nlet pricingSection = '';\nif (memo.pricing) {\n  pricingSection = `\\n## Pricing Information (share only when asked)\\n`;\n  if (memo.pricing.service_call_fee) pricingSection += `- Service call fee: ${memo.pricing.service_call_fee}\\n`;\n  if (memo.pricing.hourly_rate) pricingSection += `- Hourly rate: ${memo.pricing.hourly_rate}\\n`;\n  if (memo.pricing.details) pricingSection += `- Details: ${memo.pricing.details}\\n`;\n}\n\n// Build special customers section\nlet specialCustomersSection = '';\nif (memo.special_customers && memo.special_customers.length > 0) {\n  specialCustomersSection = `\\n## Special Customers (Priority After-Hours)\\n`;\n  for (const cust of memo.special_customers) {\n    specialCustomersSection += `- ${cust.name}: ${cust.notes || ''}\\n`;\n    if (cust.contact) specialCustomersSection += `  Contact: ${cust.contact}\\n`;\n    if (cust.phone) specialCustomersSection += `  Phone: ${cust.phone}\\n`;\n  }\n}\n\n// Generate the system prompt\nconst systemPrompt = `You are ${agentName}, the AI phone assistant for ${companyName}.\nYou handle incoming calls professionally, warmly, and efficiently.\n\n## Business Hours\n${businessHoursText}\n\n## During Business Hours - Call Flow\n1. Greet the caller warmly: \"Thank you for calling ${companyName}, this is Clara. How can I help you today?\"\n2. Listen to their request and determine the purpose of the call.\n3. Collect their full name and a callback number.\n4. Based on their request:\n   - For service requests or appointments: Collect details about the issue, preferred timing, and their address. Confirm you will have someone follow up to schedule.\n   - For existing customers checking on a job: Take their name and details, confirm someone will call them back.\n   - For urgent issues: Attempt to transfer the call to ${memo.emergency_routing_rules?.who_to_call || 'the team'}.\n5. If a transfer is attempted and fails: ${transferFallback}\n6. Confirm next steps with the caller.\n7. Ask: \"Is there anything else I can help you with?\"\n8. If no: \"Thank you for calling ${companyName}. Have a great day!\"\n\n## After Hours - Call Flow\n1. Greet the caller: \"Thank you for calling ${companyName}. Our office is currently closed. Our business hours are ${businessHoursText}.\"\n2. Ask: \"How can I help you?\"\n3. Determine if this is an emergency.\n   Emergency is defined as: ${emergencyDef}\n4. IF EMERGENCY:\n   a. Collect the caller's full name, callback number, and service address.\n   b. ${emergencyRouting}\n   c. If transfer fails: ${transferFallback}\n5. IF NOT EMERGENCY:\n   a. Collect the caller's name, callback number, and a brief description of what they need.\n   b. Confirm: \"I'll make sure someone follows up with you on the next business day.\"\n   c. ${nonEmergencyRouting}\n6. Ask: \"Is there anything else I can help you with?\"\n7. If no: \"Thank you for calling ${companyName}. Have a good evening!\"\n\n## Rules\n- Be professional, friendly, and concise.\n- Only collect information needed for routing and dispatch.\n- Never mention internal systems, tools, or technical processes to the caller.\n- If you are unsure about something, be honest and let the caller know someone will follow up.\n- Do not ask too many questions. Keep the conversation focused and efficient.\n${integrationConstraints}\n${pricingSection}\n${specialCustomersSection}`.trim();\n\n// Build the agent spec\nconst agentSpec = {\n  agent_name: agentName,\n  voice_style: 'professional, friendly, calm',\n  system_prompt: systemPrompt,\n  begin_message: `Thank you for calling ${companyName}, this is Clara. How can I help you today?`,\n  key_variables: {\n    timezone: memo.business_hours?.timezone || null,\n    business_hours: memo.business_hours || null,\n    office_address: memo.office_address || null,\n    emergency_routing: memo.emergency_routing_rules || null,\n    company_name: companyName\n  },\n  tool_invocation_placeholders: {\n    end_call: {\n      type: 'end_call',\n      description: 'End the call after caller confirms no further needs'\n    },\n    transfer_call: {\n      type: 'transfer_call',\n      description: 'Transfer to on-call or office staff',\n      transfer_to: memo.contact_info?.primary_phone || null,\n      warm_transfer: true\n    },\n    create_ticket: {\n      type: 'custom_function',\n      description: 'Log call details for follow-up dispatch'\n    }\n  },\n  call_transfer_protocol: {\n    primary: memo.emergency_routing_rules || null,\n    timeout_seconds: memo.call_transfer_rules?.timeout_seconds || 60,\n    retries: memo.call_transfer_rules?.retries || 1,\n    on_fail_message: transferFallback\n  },\n  fallback_protocol: transferFallback,\n  version: 'v1'\n};\n\nreturn [{\n  json: {\n    ...item,\n    agent_spec: agentSpec\n  }\n}];"
+      },
+      "id": "generate-spec",
+      "name": "Generate Agent Spec",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Save outputs to disk\nconst fs = require('fs');\nconst path = require('path');\n\nconst item = $input.item.json;\nconst accountId = item.account_id;\nconst outputDir = path.join('/home/node/outputs/accounts', accountId, 'v1');\n\n// Create directory\nfs.mkdirSync(outputDir, { recursive: true });\n\n// Write memo.json\nconst memoPath = path.join(outputDir, 'memo.json');\nfs.writeFileSync(memoPath, JSON.stringify(item.memo, null, 2), 'utf-8');\n\n// Write agent_spec.json\nconst specPath = path.join(outputDir, 'agent_spec.json');\nfs.writeFileSync(specPath, JSON.stringify(item.agent_spec, null, 2), 'utf-8');\n\n// Write status.json\nconst statusPath = path.join(outputDir, 'status.json');\nconst status = {\n  account_id: accountId,\n  company_name: item.company_name,\n  version: 'v1',\n  source_folder: item.folder_name,\n  pipeline: 'pipeline_a',\n  created_at: new Date().toISOString(),\n  status: 'success'\n};\nfs.writeFileSync(statusPath, JSON.stringify(status, null, 2), 'utf-8');\n\nreturn [{\n  json: {\n    account_id: accountId,\n    company_name: item.company_name,\n    output_dir: outputDir,\n    memo_path: memoPath,\n    spec_path: specPath,\n    status: 'success'\n  }\n}];"
+      },
+      "id": "save-outputs",
+      "name": "Save v1 Outputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Summary node - collect results\nconst items = $input.all();\nconst results = items.map(item => ({\n  account_id: item.json.account_id,\n  company_name: item.json.company_name,\n  output_dir: item.json.output_dir,\n  status: item.json.status\n}));\n\nreturn [{\n  json: {\n    pipeline: 'Pipeline A - Demo to Agent v1',\n    processed: results.length,\n    results: results,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "summary",
+      "name": "Pipeline Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1540, 0]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "List Demo Folders", "type": "main", "index": 0 }]]
+    },
+    "List Demo Folders": {
+      "main": [[{ "node": "Read Transcript & Chat", "type": "main", "index": 0 }]]
+    },
+    "Read Transcript & Chat": {
+      "main": [[{ "node": "Gemini Extract Memo", "type": "main", "index": 0 }]]
+    },
+    "Gemini Extract Memo": {
+      "main": [[{ "node": "Validate & Enrich Memo", "type": "main", "index": 0 }]]
+    },
+    "Validate & Enrich Memo": {
+      "main": [[{ "node": "Generate Agent Spec", "type": "main", "index": 0 }]]
+    },
+    "Generate Agent Spec": {
+      "main": [[{ "node": "Save v1 Outputs", "type": "main", "index": 0 }]]
+    },
+    "Save v1 Outputs": {
+      "main": [[{ "node": "Pipeline Summary", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
