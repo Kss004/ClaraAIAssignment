@@ -5,6 +5,7 @@
   "source_folder": "2026-01-21 10.00.00 Ben_s Electric Onboarding",
   "pipeline": "pipeline_b",
   "changes_count": 15,
-  "created_at": "2026-03-06T11:08:44.133Z",
-  "status": "success"
+  "created_at": "2026-03-06T11:42:22.213Z",
+  "status": "success",
+  "asana_task_gid": "1213539103136615"
 }

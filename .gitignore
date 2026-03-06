@@ -23,3 +23,11 @@ n8n_data/
 # IDE
 .vscode/
 .idea/
+scripts/.asana_token
+scripts/.asana_project_id
+
+# Trackers
+ProgressTillNow.md
+CLAUDE.md
+ProgressTillNow.md
+CLAUDE.md

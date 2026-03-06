@@ -8,7 +8,10 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
@@ -18,7 +21,10 @@
       "name": "List Onboarding Folders",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [220, 0]
+      "position": [
+        220,
+        0
+      ]
     },
     {
       "parameters": {
@@ -28,27 +34,36 @@
       "name": "Read Transcript & Chat",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 0]
+      "position": [
+        440,
+        0
+      ]
     },
     {
       "parameters": {
-        "jsCode": "// Call Gemini API to extract onboarding updates\nconst item = $input.item.json;\nconst fs = require('fs');\nconst apiKey = fs.readFileSync('/home/node/scripts/.gemini_key', 'utf-8').trim();\n\nif (!apiKey) {\n  throw new Error('Gemini API key file not found at /home/node/scripts/.gemini_key');\n}\n\nconst prompt = `You are an account information extractor for Clara Answers, an AI-powered voice agent for service trade businesses.\n\nThis is an ONBOARDING call transcript. The client has already purchased and is now providing OPERATIONAL DETAILS for configuring their agent. Extract precise, confirmed operational information.\n\nRules:\n- Extract ONLY explicitly stated information\n- This is configuration data — be precise with hours, numbers, routing rules\n- If a field is not discussed, set it to null (do not carry over demo assumptions)\n- Focus on: exact business hours, emergency definitions, routing rules, transfer protocols, special constraints\n\nOutput ONLY valid JSON (no markdown, no code fences) with the same schema:\n{\n  \"company_name\": \"string\",\n  \"business_hours\": { \"days\": \"string\", \"start\": \"string\", \"end\": \"string\", \"timezone\": \"string or null\" },\n  \"office_address\": \"string or null\",\n  \"services_supported\": [\"list of services\"],\n  \"emergency_definition\": \"string or null\",\n  \"emergency_routing_rules\": { \"who_to_call\": \"string\", \"order\": \"string\", \"fallback\": \"string\" },\n  \"non_emergency_routing_rules\": \"string or null\",\n  \"call_transfer_rules\": { \"timeout_seconds\": \"number\", \"retries\": \"number\", \"fallback_message\": \"string\" },\n  \"integration_constraints\": \"string or null\",\n  \"after_hours_flow_summary\": \"string\",\n  \"office_hours_flow_summary\": \"string\",\n  \"questions_or_unknowns\": [\"list of missing/unclear items\"],\n  \"notes\": \"string\",\n  \"contact_info\": { \"primary_email\": \"string\", \"primary_phone\": \"string\", \"contact_name\": \"string\" },\n  \"pricing\": { \"service_call_fee\": \"string\", \"hourly_rate\": \"string\", \"details\": \"string\" },\n  \"special_customers\": [{ \"name\": \"string\", \"contact\": \"string\", \"phone\": \"string\", \"email\": \"string\", \"notes\": \"string\" }]\n}\n\nTRANSCRIPT:\n${item.transcript}\n\nCHAT DATA:\n${JSON.stringify(item.chat_data)}`;\n\nconst https = require('https');\n\nconst postData = JSON.stringify({\n  contents: [{ parts: [{ text: prompt }] }],\n  generationConfig: { temperature: 0, maxOutputTokens: 8192 }\n});\n\nconst data = await new Promise((resolve, reject) => {\n  const req = https.request({\n    hostname: 'generativelanguage.googleapis.com',\n    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(postData) }\n  }, (res) => {\n    let body = '';\n    res.on('data', (chunk) => body += chunk);\n    res.on('end', () => {\n      if (res.statusCode !== 200) reject(new Error(`Gemini API error (${res.statusCode}): ${body.substring(0, 500)}`));\n      else {\n        try { resolve(JSON.parse(body)); }\n        catch (pe) { reject(new Error(`Failed to parse Gemini response body: ${pe.message}. Body: ${body.substring(0, 500)}`)); }\n      }\n    });\n  });\n  req.on('error', reject);\n  req.write(postData);\n  req.end();\n});\n\nreturn [{ json: { ...data, _prev: { folder_name: item.folder_name, folder_path: item.folder_path, chat_data: item.chat_data } } }];"
+        "jsCode": "// Call Gemini API to extract onboarding updates\nconst item = $input.item.json;\nconst fs = require('fs');\nconst apiKey = fs.readFileSync('/home/node/scripts/.gemini_key', 'utf-8').trim();\n\nif (!apiKey) {\n  throw new Error('Gemini API key file not found at /home/node/scripts/.gemini_key');\n}\n\nconst prompt = `You are an account information extractor for Clara Answers, an AI-powered voice agent for service trade businesses.\n\nThis is an ONBOARDING call transcript. The client has already purchased and is now providing OPERATIONAL DETAILS for configuring their agent. Extract precise, confirmed operational information.\n\nRules:\n- Extract ONLY explicitly stated information\n- This is configuration data \u2014 be precise with hours, numbers, routing rules\n- If a field is not discussed, set it to null (do not carry over demo assumptions)\n- Focus on: exact business hours, emergency definitions, routing rules, transfer protocols, special constraints\n\nOutput ONLY valid JSON (no markdown, no code fences) with the same schema:\n{\n  \"company_name\": \"string\",\n  \"business_hours\": { \"days\": \"string\", \"start\": \"string\", \"end\": \"string\", \"timezone\": \"string or null\" },\n  \"office_address\": \"string or null\",\n  \"services_supported\": [\"list of services\"],\n  \"emergency_definition\": \"string or null\",\n  \"emergency_routing_rules\": { \"who_to_call\": \"string\", \"order\": \"string\", \"fallback\": \"string\" },\n  \"non_emergency_routing_rules\": \"string or null\",\n  \"call_transfer_rules\": { \"timeout_seconds\": \"number\", \"retries\": \"number\", \"fallback_message\": \"string\" },\n  \"integration_constraints\": \"string or null\",\n  \"after_hours_flow_summary\": \"string\",\n  \"office_hours_flow_summary\": \"string\",\n  \"questions_or_unknowns\": [\"list of missing/unclear items\"],\n  \"notes\": \"string\",\n  \"contact_info\": { \"primary_email\": \"string\", \"primary_phone\": \"string\", \"contact_name\": \"string\" },\n  \"pricing\": { \"service_call_fee\": \"string\", \"hourly_rate\": \"string\", \"details\": \"string\" },\n  \"special_customers\": [{ \"name\": \"string\", \"contact\": \"string\", \"phone\": \"string\", \"email\": \"string\", \"notes\": \"string\" }]\n}\n\nTRANSCRIPT:\n${item.transcript}\n\nCHAT DATA:\n${JSON.stringify(item.chat_data)}`;\n\nconst https = require('https');\n\nconst postData = JSON.stringify({\n  contents: [{ parts: [{ text: prompt }] }],\n  generationConfig: { temperature: 0, maxOutputTokens: 8192 }\n});\n\nconst data = await new Promise((resolve, reject) => {\n  const req = https.request({\n    hostname: 'generativelanguage.googleapis.com',\n    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(postData) }\n  }, (res) => {\n    let body = '';\n    res.on('data', (chunk) => body += chunk);\n    res.on('end', () => {\n      if (res.statusCode !== 200) reject(new Error(`Gemini API error (${res.statusCode}): ${body.substring(0, 500)}`));\n      else {\n        try { resolve(JSON.parse(body)); }\n        catch (pe) { reject(new Error(`Failed to parse Gemini response body: ${pe.message}. Body: ${body.substring(0, 500)}`)); }\n      }\n    });\n  });\n  req.on('error', reject);\n  req.write(postData);\n  req.end();\n});\n\nreturn [{ json: { ...data, _prev: { folder_name: item.folder_name, folder_path: item.folder_path, chat_data: item.chat_data } } }];"
       },
       "id": "gemini-onboarding",
       "name": "Gemini Extract Updates",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [660, 0]
+      "position": [
+        660,
+        0
+      ]
     },
     {
       "parameters": {
-        "jsCode": "// Parse Gemini response, find v1 memo, and patch\nconst crypto = require('crypto');\nconst fs = require('fs');\nconst path = require('path');\n\nconst item = $input.item.json;\nconst prevData = item._prev || {};\n\n// Extract text from Gemini response\nlet responseText = '';\ntry {\n  const parts = item.candidates[0].content.parts;\n  for (const part of parts) {\n    if (part.text) {\n      const trimmed = part.text.trim();\n      if (trimmed.startsWith('{')) {\n        responseText = trimmed;\n        break;\n      }\n    }\n  }\n  if (!responseText) {\n    responseText = parts[parts.length - 1].text.trim();\n  }\n} catch (e) {\n  throw new Error(`Failed to parse Gemini response: ${JSON.stringify(item).substring(0, 1000)}`);\n}\n\nresponseText = responseText.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n\n// Parse JSON with sanitization for common LLM issues\nfunction sanitizeAndParse(text) {\n  try { return JSON.parse(text); } catch(e) {}\n  const fixed = text.replace(/(?<=:\\s*\")([^\"]*?)\\n([^\"]*?)(?=\")/g, (m) => m.replace(/\\n/g, '\\\\n'));\n  try { return JSON.parse(fixed); } catch(e) {}\n  const jsonMatch = text.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    try { return JSON.parse(jsonMatch[0]); } catch(e) {}\n    const fixed2 = jsonMatch[0].replace(/(?<=:\\s*\")([^\"]*?)\\n([^\"]*?)(?=\")/g, (m) => m.replace(/\\n/g, '\\\\n'));\n    try { return JSON.parse(fixed2); } catch(e) {}\n  }\n  return null;\n}\n\nlet updates = sanitizeAndParse(responseText);\nif (!updates) {\n  throw new Error(`Gemini returned invalid JSON. First 1000 chars: ${responseText.substring(0, 1000)}`);\n}\n\n// Resolve account_id — try exact hash first, then scan all accounts for fuzzy match\nconst companyName = updates.company_name || 'unknown';\nconst hash = crypto.createHash('sha256').update(companyName.trim().toLowerCase()).digest('hex').substring(0, 12);\nlet accountId = `acct_${hash}`;\n\nconst accountsDir = '/home/node/outputs/accounts';\nlet v1MemoPath = path.join(accountsDir, accountId, 'v1', 'memo.json');\n\nif (!fs.existsSync(v1MemoPath)) {\n  // Scan all account folders for a company name match\n  const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');\n  const target = normalize(companyName);\n  let found = false;\n  \n  if (fs.existsSync(accountsDir)) {\n    const dirs = fs.readdirSync(accountsDir);\n    for (const dir of dirs) {\n      const candidatePath = path.join(accountsDir, dir, 'v1', 'memo.json');\n      if (fs.existsSync(candidatePath)) {\n        const candidateMemo = JSON.parse(fs.readFileSync(candidatePath, 'utf-8'));\n        const candidateName = normalize(candidateMemo.company_name || '');\n        // Check if names are similar (one contains the other, or >80% overlap)\n        if (target.includes(candidateName) || candidateName.includes(target) || target === candidateName) {\n          accountId = dir;\n          v1MemoPath = candidatePath;\n          found = true;\n          break;\n        }\n      }\n    }\n  }\n  \n  if (!found) {\n    throw new Error(`No v1 memo found for '${companyName}' (tried ${accountId} and scanned ${accountsDir}). Run Pipeline A first.`);\n  }\n}\n\nconst v1Memo = JSON.parse(fs.readFileSync(v1MemoPath, 'utf-8'));\n\n// Patch memo: onboarding overrides demo, null doesn't regress\nconst merged = JSON.parse(JSON.stringify(v1Memo)); // deep clone\nconst changes = [];\n\nfor (const [key, newVal] of Object.entries(updates)) {\n  if (key === 'account_id') continue;\n  if (newVal === null || newVal === undefined) continue;\n  \n  const oldVal = v1Memo[key];\n  \n  if (oldVal === null || oldVal === undefined) {\n    merged[key] = newVal;\n    changes.push({ field: key, action: 'filled', old: null, new: newVal, source: 'onboarding' });\n  } else if (JSON.stringify(oldVal) !== JSON.stringify(newVal)) {\n    merged[key] = newVal;\n    changes.push({ field: key, action: 'updated', old: oldVal, new: newVal, source: 'onboarding' });\n  }\n}\n\n// Remove resolved items from questions_or_unknowns\nif (merged.questions_or_unknowns && Array.isArray(merged.questions_or_unknowns)) {\n  const filledFields = new Set(changes.filter(c => c.action === 'filled').map(c => c.field));\n  merged.questions_or_unknowns = merged.questions_or_unknowns.filter(\n    q => !Array.from(filledFields).some(f => q.includes(f))\n  );\n}\n\nmerged.account_id = accountId;\n\nreturn [{\n  json: {\n    account_id: accountId,\n    company_name: companyName,\n    v1_memo: v1Memo,\n    v2_memo: merged,\n    changes: changes,\n    folder_name: prevData.folder_name,\n    folder_path: prevData.folder_path\n  }\n}];"
+        "jsCode": "// Parse Gemini response, find v1 memo, and patch\nconst crypto = require('crypto');\nconst fs = require('fs');\nconst path = require('path');\n\nconst item = $input.item.json;\nconst prevData = item._prev || {};\n\n// Extract text from Gemini response\nlet responseText = '';\ntry {\n  const parts = item.candidates[0].content.parts;\n  for (const part of parts) {\n    if (part.text) {\n      const trimmed = part.text.trim();\n      if (trimmed.startsWith('{')) {\n        responseText = trimmed;\n        break;\n      }\n    }\n  }\n  if (!responseText) {\n    responseText = parts[parts.length - 1].text.trim();\n  }\n} catch (e) {\n  throw new Error(`Failed to parse Gemini response: ${JSON.stringify(item).substring(0, 1000)}`);\n}\n\nresponseText = responseText.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n\n// Parse JSON with sanitization for common LLM issues\nfunction sanitizeAndParse(text) {\n  try { return JSON.parse(text); } catch(e) {}\n  const fixed = text.replace(/(?<=:\\s*\")([^\"]*?)\\n([^\"]*?)(?=\")/g, (m) => m.replace(/\\n/g, '\\\\n'));\n  try { return JSON.parse(fixed); } catch(e) {}\n  const jsonMatch = text.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    try { return JSON.parse(jsonMatch[0]); } catch(e) {}\n    const fixed2 = jsonMatch[0].replace(/(?<=:\\s*\")([^\"]*?)\\n([^\"]*?)(?=\")/g, (m) => m.replace(/\\n/g, '\\\\n'));\n    try { return JSON.parse(fixed2); } catch(e) {}\n  }\n  return null;\n}\n\nlet updates = sanitizeAndParse(responseText);\nif (!updates) {\n  throw new Error(`Gemini returned invalid JSON. First 1000 chars: ${responseText.substring(0, 1000)}`);\n}\n\n// Resolve account_id \u2014 try exact hash first, then scan all accounts for fuzzy match\nconst companyName = updates.company_name || 'unknown';\nconst hash = crypto.createHash('sha256').update(companyName.trim().toLowerCase()).digest('hex').substring(0, 12);\nlet accountId = `acct_${hash}`;\n\nconst accountsDir = '/home/node/outputs/accounts';\nlet v1MemoPath = path.join(accountsDir, accountId, 'v1', 'memo.json');\n\nif (!fs.existsSync(v1MemoPath)) {\n  // Scan all account folders for a company name match\n  const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');\n  const target = normalize(companyName);\n  let found = false;\n  \n  if (fs.existsSync(accountsDir)) {\n    const dirs = fs.readdirSync(accountsDir);\n    for (const dir of dirs) {\n      const candidatePath = path.join(accountsDir, dir, 'v1', 'memo.json');\n      if (fs.existsSync(candidatePath)) {\n        const candidateMemo = JSON.parse(fs.readFileSync(candidatePath, 'utf-8'));\n        const candidateName = normalize(candidateMemo.company_name || '');\n        // Check if names are similar (one contains the other, or >80% overlap)\n        if (target.includes(candidateName) || candidateName.includes(target) || target === candidateName) {\n          accountId = dir;\n          v1MemoPath = candidatePath;\n          found = true;\n          break;\n        }\n      }\n    }\n  }\n  \n  if (!found) {\n    throw new Error(`No v1 memo found for '${companyName}' (tried ${accountId} and scanned ${accountsDir}). Run Pipeline A first.`);\n  }\n}\n\nconst v1Memo = JSON.parse(fs.readFileSync(v1MemoPath, 'utf-8'));\n\n// Patch memo: onboarding overrides demo, null doesn't regress\nconst merged = JSON.parse(JSON.stringify(v1Memo)); // deep clone\nconst changes = [];\n\nfor (const [key, newVal] of Object.entries(updates)) {\n  if (key === 'account_id') continue;\n  if (newVal === null || newVal === undefined) continue;\n  \n  const oldVal = v1Memo[key];\n  \n  if (oldVal === null || oldVal === undefined) {\n    merged[key] = newVal;\n    changes.push({ field: key, action: 'filled', old: null, new: newVal, source: 'onboarding' });\n  } else if (JSON.stringify(oldVal) !== JSON.stringify(newVal)) {\n    merged[key] = newVal;\n    changes.push({ field: key, action: 'updated', old: oldVal, new: newVal, source: 'onboarding' });\n  }\n}\n\n// Remove resolved items from questions_or_unknowns\nif (merged.questions_or_unknowns && Array.isArray(merged.questions_or_unknowns)) {\n  const filledFields = new Set(changes.filter(c => c.action === 'filled').map(c => c.field));\n  merged.questions_or_unknowns = merged.questions_or_unknowns.filter(\n    q => !Array.from(filledFields).some(f => q.includes(f))\n  );\n}\n\nmerged.account_id = accountId;\n\nreturn [{\n  json: {\n    account_id: accountId,\n    company_name: companyName,\n    v1_memo: v1Memo,\n    v2_memo: merged,\n    changes: changes,\n    folder_name: prevData.folder_name,\n    folder_path: prevData.folder_path\n  }\n}];"
       },
       "id": "patch-memo",
-      "name": "Patch v1 → v2 Memo",
+      "name": "Patch v1 \u2192 v2 Memo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [880, 0]
+      "position": [
+        880,
+        0
+      ]
     },
     {
       "parameters": {
@@ -58,7 +73,10 @@
       "name": "Generate v2 Agent Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1100, 0]
+      "position": [
+        1100,
+        0
+      ]
     },
     {
       "parameters": {
@@ -68,7 +86,10 @@
       "name": "Save v2 Outputs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1320, 0]
+      "position": [
+        1320,
+        0
+      ]
     },
     {
       "parameters": {
@@ -78,30 +99,113 @@
       "name": "Pipeline Summary",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1540, 0]
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Update Asana Task\nconst fs = require('fs');\nconst https = require('https');\nconst path = require('path');\n\nconst item = $input.item.json;\nconst accountId = item.account_id;\nconst companyName = item.company_name;\n\nlet asanaToken = '';\nlet asanaProjectId = '';\ntry {\n  asanaToken = fs.readFileSync('/home/node/scripts/.asana_token', 'utf-8').trim();\n  asanaProjectId = fs.readFileSync('/home/node/scripts/.asana_project_id', 'utf-8').trim();\n} catch (e) {\n  return [{ json: { ...item, asana_status: 'skipped (no credentials)' } }];\n}\n\nif (!asanaToken || !asanaProjectId) {\n  return [{ json: { ...item, asana_status: 'skipped (missing credentials)' } }];\n}\n\nlet asanaTaskGid = null;\ntry {\n  const v1StatusPath = `/home/node/outputs/accounts/${accountId}/v1/status.json`;\n  if (fs.existsSync(v1StatusPath)) {\n    const v1Status = JSON.parse(fs.readFileSync(v1StatusPath, 'utf-8'));\n    asanaTaskGid = v1Status.asana_task_gid;\n  }\n} catch (e) {\n  console.error('Failed to read v1 status for Asana GID', e);\n}\n\nlet v2Memo = {};\ntry {\n  v2Memo = JSON.parse(fs.readFileSync(`/home/node/outputs/accounts/${accountId}/v2/memo.json`, 'utf-8'));\n} catch (e) {\n  v2Memo = { questions_or_unknowns: [] };\n}\n\nconst unknownsCount = Array.isArray(v2Memo.questions_or_unknowns) ? v2Memo.questions_or_unknowns.length : 0;\nconst isComplete = unknownsCount === 0;\n\nlet changesSummary = '';\nlet changesCount = 0;\nlet filledCount = 0;\ntry {\n  const changesData = JSON.parse(fs.readFileSync(`/home/node/outputs/accounts/${accountId}/v2/changes.json`, 'utf-8'));\n  const changes = changesData.changes || [];\n  changesCount = changes.length;\n  filledCount = changes.filter(c => c.action === 'filled').length;\n  changesSummary = `\\n\\n---\\n\\nv2 Updates:\\n- ${changesCount} fields updated\\n- ${filledCount} fields filled\\n- ${isComplete ? 'All unknowns resolved' : `${unknownsCount} unknowns remaining`}`;\n} catch (e) {\n  console.error('Failed to read changes.json', e);\n  changesSummary = `\\n\\n---\\n\\nv2 Updates Applied. Unknowns remaining: ${unknownsCount}`;\n}\n\nconst taskName = `[${accountId}] ${companyName} \u2014 Agent Config v2`;\n\nasync function asanaRequest(method, endpoint, body = null) {\n  return new Promise((resolve, reject) => {\n    const options = {\n      hostname: 'app.asana.com',\n      path: endpoint,\n      method: method,\n      headers: {\n        'Authorization': `Bearer ${asanaToken}`\n      }\n    };\n    let postData = null;\n    if (body) {\n      postData = JSON.stringify(body);\n      options.headers['Content-Type'] = 'application/json';\n      options.headers['Content-Length'] = Buffer.byteLength(postData);\n    }\n    const req = https.request(options, (res) => {\n      let data = '';\n      res.on('data', (chunk) => data += chunk);\n      res.on('end', () => {\n        if (res.statusCode >= 200 && res.statusCode < 300) {\n          try { resolve(JSON.parse(data)); } catch (e) { resolve({ error: 'Parse error' }); }\n        } else {\n          resolve({ error: `HTTP ${res.statusCode}`, message: data });\n        }\n      });\n    });\n    req.on('error', (e) => resolve({ error: e.message }));\n    if (postData) req.write(postData);\n    req.end();\n  });\n}\n\nlet finalStatus = 'failed';\n\nif (asanaTaskGid) {\n  const getRes = await asanaRequest('GET', `/api/1.0/tasks/${asanaTaskGid}`);\n  let currentNotes = '';\n  if (!getRes.error && getRes.data && getRes.data.notes) {\n    currentNotes = getRes.data.notes;\n  }\n  \n  const updatePayload = {\n    data: {\n      name: taskName,\n      notes: currentNotes + changesSummary\n    }\n  };\n  \n  if (isComplete) {\n    updatePayload.data.completed = true;\n  }\n  \n  const putRes = await asanaRequest('PUT', `/api/1.0/tasks/${asanaTaskGid}`, updatePayload);\n  if (!putRes.error) {\n    finalStatus = 'updated';\n  } else {\n    console.error('Failed to update Asana task:', putRes);\n  }\n} else {\n  const createPayload = {\n    data: {\n      name: taskName,\n      projects: [asanaProjectId],\n      notes: `Account ID: ${accountId}\\nCompany: ${companyName}\\n` + changesSummary,\n      completed: isComplete\n    }\n  };\n  const postRes = await asanaRequest('POST', `/api/1.0/tasks`, createPayload);\n  if (!postRes.error && postRes.data && postRes.data.gid) {\n    asanaTaskGid = postRes.data.gid;\n    finalStatus = 'created';\n  } else {\n    console.error('Failed to create Asana task:', postRes);\n  }\n}\n\nif (asanaTaskGid) {\n  try {\n    const v2StatusPath = `/home/node/outputs/accounts/${accountId}/v2/status.json`;\n    if (fs.existsSync(v2StatusPath)) {\n      const v2Status = JSON.parse(fs.readFileSync(v2StatusPath, 'utf-8'));\n      v2Status.asana_task_gid = asanaTaskGid;\n      fs.writeFileSync(v2StatusPath, JSON.stringify(v2Status, null, 2), 'utf-8');\n    }\n  } catch (e) {\n    console.error('Failed to update v2 status.json with Asana GID', e);\n  }\n}\n\nreturn [{\n  json: {\n    ...item,\n    asana_task_gid: asanaTaskGid,\n    asana_status: finalStatus\n  }\n}];"
+      },
+      "id": "update-asana-task",
+      "name": "Update Asana Task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ]
     }
   ],
   "connections": {
     "Manual Trigger": {
-      "main": [[{ "node": "List Onboarding Folders", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "List Onboarding Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "List Onboarding Folders": {
-      "main": [[{ "node": "Read Transcript & Chat", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Read Transcript & Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Read Transcript & Chat": {
-      "main": [[{ "node": "Gemini Extract Updates", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Gemini Extract Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Gemini Extract Updates": {
-      "main": [[{ "node": "Patch v1 → v2 Memo", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Patch v1 \u2192 v2 Memo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Patch v1 → v2 Memo": {
-      "main": [[{ "node": "Generate v2 Agent Spec", "type": "main", "index": 0 }]]
+    "Patch v1 \u2192 v2 Memo": {
+      "main": [
+        [
+          {
+            "node": "Generate v2 Agent Spec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Generate v2 Agent Spec": {
-      "main": [[{ "node": "Save v2 Outputs", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Save v2 Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Save v2 Outputs": {
-      "main": [[{ "node": "Pipeline Summary", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Update Asana Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Asana Task": {
+      "main": [
+        [
+          {
+            "node": "Pipeline Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {

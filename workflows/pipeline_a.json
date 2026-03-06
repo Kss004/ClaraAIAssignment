@@ -8,7 +8,10 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
@@ -18,7 +21,10 @@
       "name": "List Demo Folders",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [220, 0]
+      "position": [
+        220,
+        0
+      ]
     },
     {
       "parameters": {
@@ -28,17 +34,23 @@
       "name": "Read Transcript & Chat",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 0]
+      "position": [
+        440,
+        0
+      ]
     },
     {
       "parameters": {
-        "jsCode": "// Call Gemini API to extract Account Memo from transcript\nconst item = $input.item.json;\nconst fs = require('fs');\nconst apiKey = fs.readFileSync('/home/node/scripts/.gemini_key', 'utf-8').trim();\n\nif (!apiKey) {\n  throw new Error('Gemini API key file not found at /home/node/scripts/.gemini_key');\n}\n\nconst prompt = `You are an account information extractor for Clara Answers, an AI-powered voice agent for service trade businesses.\n\nExtract structured information from this demo call transcript. This is an EXPLORATORY call — the client is learning about Clara. Extract ONLY what is EXPLICITLY stated. Do NOT invent or assume missing details.\n\nRules:\n- If a field is not mentioned, set it to null\n- Add unresolved items to questions_or_unknowns\n- For business_hours, extract days, start time, end time, and timezone if mentioned\n- For emergency definitions, only include what the client explicitly defines as emergency\n- For routing rules, capture who gets called and in what order\n- Do not hallucinate. If unsure, leave null.\n\nOutput ONLY valid JSON (no markdown, no code fences) with these fields:\n{\n  \"company_name\": \"string\",\n  \"business_hours\": { \"days\": \"string\", \"start\": \"string\", \"end\": \"string\", \"timezone\": \"string or null\" },\n  \"office_address\": \"string or null\",\n  \"services_supported\": [\"list of services\"],\n  \"emergency_definition\": \"string or null - what counts as emergency\",\n  \"emergency_routing_rules\": { \"who_to_call\": \"string\", \"order\": \"string\", \"fallback\": \"string\" },\n  \"non_emergency_routing_rules\": \"string or null\",\n  \"call_transfer_rules\": { \"timeout_seconds\": \"number\", \"retries\": \"number\", \"fallback_message\": \"string\" },\n  \"integration_constraints\": \"string or null\",\n  \"after_hours_flow_summary\": \"string\",\n  \"office_hours_flow_summary\": \"string\",\n  \"questions_or_unknowns\": [\"list of missing/unclear items\"],\n  \"notes\": \"string - any additional context\",\n  \"contact_info\": { \"primary_email\": \"string\", \"primary_phone\": \"string\", \"contact_name\": \"string\" },\n  \"pricing\": { \"service_call_fee\": \"string\", \"hourly_rate\": \"string\", \"details\": \"string\" },\n  \"special_customers\": [{ \"name\": \"string\", \"contact\": \"string\", \"phone\": \"string\", \"email\": \"string\", \"notes\": \"string\" }]\n}\n\nTRANSCRIPT:\n${item.transcript}\n\nCHAT DATA:\n${JSON.stringify(item.chat_data)}`;\n\nconst https = require('https');\n\nconst postData = JSON.stringify({\n  contents: [{ parts: [{ text: prompt }] }],\n  generationConfig: { temperature: 0, maxOutputTokens: 8192 }\n});\n\nconst data = await new Promise((resolve, reject) => {\n  const req = https.request({\n    hostname: 'generativelanguage.googleapis.com',\n    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(postData) }\n  }, (res) => {\n    let body = '';\n    res.on('data', (chunk) => body += chunk);\n    res.on('end', () => {\n      if (res.statusCode !== 200) reject(new Error(`Gemini API error (${res.statusCode}): ${body.substring(0, 500)}`));\n      else {\n        try { resolve(JSON.parse(body)); }\n        catch (pe) { reject(new Error(`Failed to parse Gemini response body: ${pe.message}. Body: ${body.substring(0, 500)}`)); }\n      }\n    });\n  });\n  req.on('error', reject);\n  req.write(postData);\n  req.end();\n});\n\nreturn [{ json: { ...data, _prev: { folder_name: item.folder_name, folder_path: item.folder_path, chat_data: item.chat_data } } }];"
+        "jsCode": "// Call Gemini API to extract Account Memo from transcript\nconst item = $input.item.json;\nconst fs = require('fs');\nconst apiKey = fs.readFileSync('/home/node/scripts/.gemini_key', 'utf-8').trim();\n\nif (!apiKey) {\n  throw new Error('Gemini API key file not found at /home/node/scripts/.gemini_key');\n}\n\nconst prompt = `You are an account information extractor for Clara Answers, an AI-powered voice agent for service trade businesses.\n\nExtract structured information from this demo call transcript. This is an EXPLORATORY call \u2014 the client is learning about Clara. Extract ONLY what is EXPLICITLY stated. Do NOT invent or assume missing details.\n\nRules:\n- If a field is not mentioned, set it to null\n- Add unresolved items to questions_or_unknowns\n- For business_hours, extract days, start time, end time, and timezone if mentioned\n- For emergency definitions, only include what the client explicitly defines as emergency\n- For routing rules, capture who gets called and in what order\n- Do not hallucinate. If unsure, leave null.\n\nOutput ONLY valid JSON (no markdown, no code fences) with these fields:\n{\n  \"company_name\": \"string\",\n  \"business_hours\": { \"days\": \"string\", \"start\": \"string\", \"end\": \"string\", \"timezone\": \"string or null\" },\n  \"office_address\": \"string or null\",\n  \"services_supported\": [\"list of services\"],\n  \"emergency_definition\": \"string or null - what counts as emergency\",\n  \"emergency_routing_rules\": { \"who_to_call\": \"string\", \"order\": \"string\", \"fallback\": \"string\" },\n  \"non_emergency_routing_rules\": \"string or null\",\n  \"call_transfer_rules\": { \"timeout_seconds\": \"number\", \"retries\": \"number\", \"fallback_message\": \"string\" },\n  \"integration_constraints\": \"string or null\",\n  \"after_hours_flow_summary\": \"string\",\n  \"office_hours_flow_summary\": \"string\",\n  \"questions_or_unknowns\": [\"list of missing/unclear items\"],\n  \"notes\": \"string - any additional context\",\n  \"contact_info\": { \"primary_email\": \"string\", \"primary_phone\": \"string\", \"contact_name\": \"string\" },\n  \"pricing\": { \"service_call_fee\": \"string\", \"hourly_rate\": \"string\", \"details\": \"string\" },\n  \"special_customers\": [{ \"name\": \"string\", \"contact\": \"string\", \"phone\": \"string\", \"email\": \"string\", \"notes\": \"string\" }]\n}\n\nTRANSCRIPT:\n${item.transcript}\n\nCHAT DATA:\n${JSON.stringify(item.chat_data)}`;\n\nconst https = require('https');\n\nconst postData = JSON.stringify({\n  contents: [{ parts: [{ text: prompt }] }],\n  generationConfig: { temperature: 0, maxOutputTokens: 8192 }\n});\n\nconst data = await new Promise((resolve, reject) => {\n  const req = https.request({\n    hostname: 'generativelanguage.googleapis.com',\n    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(postData) }\n  }, (res) => {\n    let body = '';\n    res.on('data', (chunk) => body += chunk);\n    res.on('end', () => {\n      if (res.statusCode !== 200) reject(new Error(`Gemini API error (${res.statusCode}): ${body.substring(0, 500)}`));\n      else {\n        try { resolve(JSON.parse(body)); }\n        catch (pe) { reject(new Error(`Failed to parse Gemini response body: ${pe.message}. Body: ${body.substring(0, 500)}`)); }\n      }\n    });\n  });\n  req.on('error', reject);\n  req.write(postData);\n  req.end();\n});\n\nreturn [{ json: { ...data, _prev: { folder_name: item.folder_name, folder_path: item.folder_path, chat_data: item.chat_data } } }];"
       },
       "id": "gemini-extract",
       "name": "Gemini Extract Memo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [660, 0]
+      "position": [
+        660,
+        0
+      ]
     },
     {
       "parameters": {
@@ -48,7 +60,10 @@
       "name": "Validate & Enrich Memo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [880, 0]
+      "position": [
+        880,
+        0
+      ]
     },
     {
       "parameters": {
@@ -58,7 +73,10 @@
       "name": "Generate Agent Spec",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1100, 0]
+      "position": [
+        1100,
+        0
+      ]
     },
     {
       "parameters": {
@@ -68,7 +86,10 @@
       "name": "Save v1 Outputs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1320, 0]
+      "position": [
+        1320,
+        0
+      ]
     },
     {
       "parameters": {
@@ -78,30 +99,113 @@
       "name": "Pipeline Summary",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1540, 0]
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Create Asana Task\nconst fs = require('fs');\nconst https = require('https');\n\nconst item = $input.item.json;\nconst accountId = item.account_id;\nconst companyName = item.company_name;\n\nlet asanaToken = '';\nlet asanaProjectId = '';\ntry {\n  asanaToken = fs.readFileSync('/home/node/scripts/.asana_token', 'utf-8').trim();\n  asanaProjectId = fs.readFileSync('/home/node/scripts/.asana_project_id', 'utf-8').trim();\n} catch (e) {\n  return [{ json: { ...item, asana_status: 'skipped (no credentials)' } }];\n}\n\nif (!asanaToken || !asanaProjectId) {\n  return [{ json: { ...item, asana_status: 'skipped (missing credentials)' } }];\n}\n\nlet memo = {};\ntry {\n  memo = JSON.parse(fs.readFileSync(item.memo_path, 'utf-8'));\n} catch(e) {\n  memo = { questions_or_unknowns: [] };\n}\n\nconst unknownsCount = Array.isArray(memo.questions_or_unknowns) ? memo.questions_or_unknowns.length : 0;\nconst services = Array.isArray(memo.services_supported) ? memo.services_supported.join(', ') : 'Unknown';\nlet hours = 'Unknown';\nif (memo.business_hours) {\n  hours = `${memo.business_hours.start || ''} - ${memo.business_hours.end || ''}`;\n}\n\nconst taskName = `[${accountId}] ${companyName} \u2014 Agent Config v1`;\nconst taskNotes = `Account ID: ${accountId}\\nCompany: ${companyName}\\nBusiness Hours: ${hours}\\nServices: ${services}\\nUnknowns Count: ${unknownsCount}\\n\\nReview the generated agent spec and account memo.`;\n\nconst postData = JSON.stringify({\n  data: {\n    name: taskName,\n    projects: [asanaProjectId],\n    notes: taskNotes\n  }\n});\n\nlet asanaTaskGid = null;\n\ntry {\n  const resData = await new Promise((resolve, reject) => {\n    const req = https.request({\n      hostname: 'app.asana.com',\n      path: '/api/1.0/tasks',\n      method: 'POST',\n      headers: {\n        'Authorization': `Bearer ${asanaToken}`,\n        'Content-Type': 'application/json',\n        'Content-Length': Buffer.byteLength(postData)\n      }\n    }, (res) => {\n      let body = '';\n      res.on('data', (chunk) => body += chunk);\n      res.on('end', () => {\n        if (res.statusCode !== 201 && res.statusCode !== 200) {\n          console.error(`Asana API error: ${res.statusCode} - ${body}`);\n          resolve({ error: `Asana API error ${res.statusCode}` });\n        } else {\n          try { resolve(JSON.parse(body)); } catch (e) { resolve({ error: 'Failed to parse response' }); }\n        }\n      });\n    });\n    req.on('error', (e) => resolve({ error: e.message }));\n    req.write(postData);\n    req.end();\n  });\n  \n  if (resData && resData.data && resData.data.gid) {\n    asanaTaskGid = resData.data.gid;\n  }\n} catch (e) {\n  console.error('Failed to create Asana task:', e);\n}\n\nif (asanaTaskGid) {\n  try {\n    const statusPath = item.output_dir + '/status.json';\n    if (fs.existsSync(statusPath)) {\n      const status = JSON.parse(fs.readFileSync(statusPath, 'utf-8'));\n      status.asana_task_gid = asanaTaskGid;\n      fs.writeFileSync(statusPath, JSON.stringify(status, null, 2), 'utf-8');\n    }\n  } catch (e) {\n    console.error('Failed to update status.json with Asana GID', e);\n  }\n}\n\nreturn [{\n  json: {\n    ...item,\n    asana_task_gid: asanaTaskGid,\n    asana_status: asanaTaskGid ? 'created' : 'failed'\n  }\n}];"
+      },
+      "id": "create-asana-task",
+      "name": "Create Asana Task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ]
     }
   ],
   "connections": {
     "Manual Trigger": {
-      "main": [[{ "node": "List Demo Folders", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "List Demo Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "List Demo Folders": {
-      "main": [[{ "node": "Read Transcript & Chat", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Read Transcript & Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Read Transcript & Chat": {
-      "main": [[{ "node": "Gemini Extract Memo", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Gemini Extract Memo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Gemini Extract Memo": {
-      "main": [[{ "node": "Validate & Enrich Memo", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Validate & Enrich Memo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Validate & Enrich Memo": {
-      "main": [[{ "node": "Generate Agent Spec", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Generate Agent Spec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Generate Agent Spec": {
-      "main": [[{ "node": "Save v1 Outputs", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Save v1 Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Save v1 Outputs": {
-      "main": [[{ "node": "Pipeline Summary", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Create Asana Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Asana Task": {
+      "main": [
+        [
+          {
+            "node": "Pipeline Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
